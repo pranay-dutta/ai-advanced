@@ -1,0 +1,16 @@
+# Environment / secrets
+.env
+*.env
+
+# SSL / TLS certificates
+*.pem
+
+# Python
+__pycache__/
+
+# Virtual environments
+.venv/
+
+other/
+chat_history/
+chromadb_storage/
