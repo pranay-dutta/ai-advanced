@@ -5,7 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from utils.utilities import log
-from snippets.rag import search
+from rag import search
 
 
 def get_current_time():
