@@ -1,5 +1,6 @@
 # Standard library imports
 import os
+import atexit
 from types import SimpleNamespace
 
 # Third-party imports
@@ -7,21 +8,34 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 # Local module imports
+import mcp_client # custom module for interacting with the MCP server
 from system_prompt import SYSTEM_PROMPT
 from utils.utilities import log, log_thinking, append_message
-from tools import TOOLS, run_tool
+from tools import TOOLS as LOCAL_TOOLS, run_tool as run_local_tool
 from memory import list_chats, load_chat, save_chat
 
 load_dotenv()  # looks for .env file
+
 
 client = OpenAI(
     base_url=os.getenv("BASE_URL"),
     api_key=os.getenv("API_KEY"),
 )
 
+mcp_client.start() # start the MCP server in the background
+atexit.register(mcp_client.stop) # ensure the MCP server is stopped when the script exits
+
+TOOLS = LOCAL_TOOLS + mcp_client.TOOLS
+
 messages = []
 chat_file_path = None
 MAX_STEPS = 5
+
+# run local or MCP tool based on the tool name
+def run_tool(tool_call):
+    if tool_call.function.name in mcp_client.NAMES:
+        return mcp_client.run_tool(tool_call)
+    return run_local_tool(tool_call)
 
 
 # Streams the chat response 

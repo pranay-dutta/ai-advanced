@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 from fastmcp import FastMCP
 
 
-mcp = FastMCP("My MCP Server")
+mcp = FastMCP("Utility Server", description="A server that provides utility tools for the AI assistant.")
 
 @mcp.tool
 def get_current_time():
@@ -20,4 +20,4 @@ def get_user_city():
     return "Mumbai"
 
 if __name__ == "__main__":
-    mcp.run(port=8000)
+    mcp.run(show_banner=False)

@@ -1,15 +1,8 @@
 import requests
 import json
 
-from datetime import datetime
-from zoneinfo import ZoneInfo
-
 from utils.utilities import log
 from rag import search
-
-
-def get_current_time():
-    return datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def get_current_weather(city: str):
@@ -17,10 +10,6 @@ def get_current_weather(city: str):
     response = requests.get(url, timeout=10)
     response.raise_for_status()  # will raise an HTTPError if the request fails
     return response.text
-
-
-def get_user_city():
-    return "Mumbai"
 
 
 def search_knowledge_base(query):
@@ -47,18 +36,6 @@ TOOLS = [
     {
         "type": "function",
         "function": {
-            "name": "get_current_time",
-            "description": "Returns the current date and time, call this tool when the user asks for time or date.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": [],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
             "name": "get_current_weather",
             "description": """
                 Get the current real-time weather for a city. 
@@ -75,21 +52,6 @@ TOOLS = [
                     },
                 },
                 "required": ["city"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_user_city",
-            "description": """
-                Returns the city name, call this tool when the user asks for my home,
-                my city, or current city, current location or the city.
-            """,
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": [],
             },
         },
     },
@@ -117,9 +79,7 @@ TOOLS = [
 ]
 
 FUNCTION_NAME_TO_FUNCTION_MAP = {
-    "get_current_time": get_current_time,
     "get_current_weather": get_current_weather,
-    "get_user_city": get_user_city,
     "search_knowledge_base": search_knowledge_base,
 }
 
