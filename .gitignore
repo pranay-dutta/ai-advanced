@@ -14,3 +14,4 @@ __pycache__/
 other/
 chat_history/
 chromadb_storage/
+*.db

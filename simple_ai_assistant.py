@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 
 # Local module imports
 import mcp_client # custom module for interacting with the MCP server
+import long_term_memory
 from system_prompt import SYSTEM_PROMPT
 from utils.utilities import log, log_thinking, append_message
 from tools import TOOLS as LOCAL_TOOLS, run_tool as run_local_tool
@@ -21,6 +22,8 @@ client = OpenAI(
     base_url=os.getenv("BASE_URL"),
     api_key=os.getenv("API_KEY"),
 )
+
+long_term_memory.init_db() # Initialize the long-term memory database
 
 mcp_client.start() # start the MCP server in the background
 atexit.register(mcp_client.stop) # ensure the MCP server is stopped when the script exits
@@ -188,6 +191,52 @@ def handle_command(command):
         print(f"Resumed: {picked_chat['title']} ({len(data['messages'])} messages)")
         return True
 
+    if command == "/deletefact":
+        facts = long_term_memory.get_facts()
+        if not facts:
+            print("No facts found in long-term memory.")
+            return True
+
+        choice = input("Enter the fact number to delete (Press Enter to cancel): ")
+        choice = choice.strip()
+
+        if not choice:
+            return True
+
+        if not choice.isdigit() or not (1 <= int(choice) <= len(facts)):
+            print("Invalid choice.")
+            return True
+
+        fact_id = facts[int(choice)-1][0] # the first element of the tuple is the fact ID
+        long_term_memory.delete_fact(fact_id)
+        print(f"Deleted fact number {choice}.")
+        return True
+
+    if command == "/facts":
+        facts = long_term_memory.get_facts()
+        if not facts:
+            print("No facts found in long-term memory.")
+            return True
+
+        print("\nFacts in long-term memory:")
+        index = 1 
+        for fact_id, fact in facts:
+            print(f"{index}. {fact}")
+            index += 1
+        return True
+
+
+    if command == "/help":
+        print("\nAvailable commands:")
+        print("/new - Start a new chat")
+        print("/chats - List saved chats")
+        print("/resume - Resume a saved chat")
+        print("/help - Show this help message")
+        print("/facts - List facts in long-term memory")
+        print("/deletefact - Delete a fact from long-term memory")
+        print("exit, quit, q, bye - Exit the assistant\n")
+        return True
+
     return False  # Command not recognized
 
 
@@ -209,6 +258,11 @@ def handle_existing_chat():
                 chat_file_path = last_chat["path"]
                 print(f"Resumed: {last_chat['title']} ({len(data['messages'])} messages)")
  
+facts = long_term_memory.get_facts()
+if facts:
+    lines = "\n".join(f" - {fact}" for fact in facts)
+    SYSTEM_PROMPT += f"\n\nKnown facts about the user:\n{lines}"
+
 append_message(messages, "system", SYSTEM_PROMPT)
 handle_existing_chat()
 
@@ -224,6 +278,9 @@ while True:
     if command.startswith("/"):
         if handle_command(command):
             continue  # Command was handled, skip the rest of the loop
+        else: 
+            print("Unknown command. Type /help for a list of commands.")
+            continue
 
 
     append_message(messages, "user", user_input)
